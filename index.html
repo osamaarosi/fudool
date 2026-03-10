@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فضول — مولّد المحتوى</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #c8a96e;
+    --accent2: #7c6bff;
+    --text: #e8e4d9;
+    --muted: #6b6880;
+    --glow: rgba(200, 169, 110, 0.15);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    right: -20%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(124,107,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -30%;
+    left: -10%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(200,169,110,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header { text-align: center; margin-bottom: 50px; position: relative; }
+  .logo {
+    font-family: 'Amiri', serif;
+    font-size: 3.5rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    line-height: 1;
+    text-shadow: 0 0 40px rgba(200,169,110,0.3);
+  }
+  .logo-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.3em;
+    margin-top: 6px;
+    font-weight: 300;
+  }
+  .divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 16px auto;
+  }
+  .controls {
+    width: 100%;
+    max-width: 580px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .controls::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle at top right, rgba(200,169,110,0.05), transparent 70%);
+    pointer-events: none;
+  }
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .type-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: center;
+    color: var(--muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .type-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(200,169,110,0.08);
+    box-shadow: 0 0 20px rgba(200,169,110,0.1);
+  }
+  .type-btn .emoji { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+  .generate-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), #a8823a);
+    border: none;
+    border-radius: 14px;
+    padding: 18px;
+    color: #0a0a0f;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.05em;
+  }
+  .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .output-area {
+    width: 100%;
+    max-width: 580px;
+    display: none;
+    animation: fadeUp 0.5s ease forwards;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .output-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+  }
+  .output-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+  }
+  .output-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .output-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    background: rgba(200,169,110,0.1);
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(200,169,110,0.2);
+    font-weight: 600;
+  }
+  .output-text {
+    font-family: 'Amiri', serif;
+    font-size: 1.15rem;
+    line-height: 2;
+    color: var(--text);
+    white-space: pre-wrap;
+    min-height: 80px;
+  }
+  .loading-dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    padding: 30px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+  .action-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .copy-btn, .regen-btn {
+    flex: 1;
+    padding: 13px;
+    border-radius: 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+  }
+  .copy-btn {
+    background: rgba(200,169,110,0.1);
+    border: 1px solid rgba(200,169,110,0.3);
+    color: var(--accent);
+  }
+  .regen-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .copy-btn.copied {
+    background: rgba(100,200,100,0.1);
+    border-color: rgba(100,200,100,0.3);
+    color: #6dc870;
+  }
+  .tip {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-top: 30px;
+    line-height: 1.8;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">فضول</div>
+  <div class="logo-sub">مولّد محتوى القناة</div>
+  <div class="divider"></div>
+</div>
+<div class="controls">
+  <div class="section-label">نوع المنشور</div>
+  <div class="type-grid">
+    <button class="type-btn active" data-type="story" onclick="selectType(this)">
+      <span class="emoji">📖</span>قصة غريبة
+    </button>
+    <button class="type-btn" data-type="fact" onclick="selectType(this)">
+      <span class="emoji">💡</span>معلومة تافهة
+    </button>
+    <button class="type-btn" data-type="riddle" onclick="selectType(this)">
+      <span class="emoji">🧩</span>لغز ذهني
+    </button>
+    <button class="type-btn" data-type="calm" onclick="selectType(this)">
+      <span class="emoji">🌙</span>محتوى مريح
+    </button>
+  </div>
+  <button class="generate-btn" onclick="generate()" id="genBtn">✦ ولّد منشور</button>
+</div>
+<div class="output-area" id="outputArea">
+  <div class="output-card">
+    <div class="output-header">
+      <div class="output-tag" id="outputTag">قصة غريبة</div>
+    </div>
+    <div class="output-text" id="outputText">
+      <div class="loading-dots">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+    </div>
+    <div class="action-btns">
+      <button class="copy-btn" id="copyBtn" onclick="copyText()">📋 نسخ المنشور</button>
+      <button class="regen-btn" onclick="generate()">↻ جرّب غيره</button>
+    </div>
+  </div>
+</div>
+<div class="tip">كل منشور جاهز للنشر مباشرة على واتساب ✦</div>
+<script>
+  let selectedType = 'story';
+  let currentText = '';
+  const typeLabels = { story: 'قصة غريبة', fact: 'معلومة تافهة', riddle: 'لغز ذهني', calm: 'محتوى مريح' };
+  const prompts = {
+    story: `أنت كاتب محتوى لقناة واتساب اسمها "فضول". اكتب قصة غريبة وحقيقية أو شبه حقيقية قصيرة جداً (4-6 أسطر فقط). الأسلوب: مشوّق، غامض، يخلي القارئ يتساءل. ابدأ بجملة تشد الانتباه مباشرة. بدون مقدمات. بدون هاشتاق. فقط المنشور.`,
+    fact: `أنت كاتب محتوى لقناة واتساب اسمها "فضول". اكتب معلومة تافهة وطريفة وغير متوقعة (3-5 أسطر). الأسلوب: خفيف ومضحك ومثير للدهشة. ابدأ بالمعلومة مباشرة. بدون هاشتاق. فقط المنشور.`,
+    riddle: `أنت كاتب محتوى لقناة واتساب اسمها "فضول". اكتب لغزاً ذهنياً قصيراً ومسلياً. ابدأ بالسؤال مباشرة. بدون هاشتاق. فقط المنشور.`,
+    calm: `أنت كاتب محتوى لقناة واتساب اسمها "فضول". اكتب منشوراً هادئاً يريّح القارئ (3-5 أسطر). الأسلوب: دافئ وهادئ. بدون هاشتاق. فقط المنشور.`
+  };
+  function selectType(btn) {
+    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedType = btn.dataset.type;
+  }
+  async function generate() {
+    const btn = document.getElementById('genBtn');
+    const outputArea = document.getElementById('outputArea');
+    const outputText = document.getElementById('outputText');
+    const outputTag = document.getElementById('outputTag');
+    const copyBtn = document.getElementById('copyBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ يتولّد...';
+    outputArea.style.display = 'block';
+    outputTag.textContent = typeLabels[selectedType];
+    copyBtn.textContent = '📋 نسخ المنشور';
+    copyBtn.className = 'copy-btn';
+    outputText.innerHTML = `<div class="loading-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+    try {
+      const apiKey = "AIzaSyAmLq43stLTWpNucdp5cPIvmzFuq72M0mk";
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompts[selectedType] }] }] })
+      });
+      const data = await response.json();
+      currentText = data.candidates[0].content.parts[0].text.trim();
+      outputText.textContent = currentText;
+    } catch (e) {
+      outputText.textContent = '⚠️ صار خطأ، جرّب مرة ثانية';
+    }
+    btn.disabled = false;
+    btn.textContent = '✦ ولّد منشور';
+  }
+  function copyText() {
+    if (!currentText) return;
+    navigator.clipboard.writeText(currentText).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✓ تم النسخ!';
+      btn.className = 'copy-btn copied';
+      setTimeout(() => { btn.textContent = '📋 نسخ المنشور'; btn.className = 'copy-btn'; }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
